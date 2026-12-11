@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Palni Varey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+    <style>
+        .auth-container {
+            max-width: 400px;
+            margin: 80px auto;
+            padding: 40px;
+            background-color: #fff;
+            border: 1px solid #eee;
+            text-align: center;
+        }
+        .auth-container h1 {
+            font-family: var(--font-serif);
+            font-weight: 400;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        .auth-form p {
+            text-align: left;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .auth-form input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            font-family: var(--font-sans);
+            outline: none;
+        }
+        .auth-form input:focus {
+            border-color: var(--accent-green);
+        }
+        .btn-auth {
+            width: 100%;
+            background-color: var(--text-dark);
+            color: white;
+            padding: 15px;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .btn-auth:hover { background-color: var(--accent-green); }
+        .auth-links {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        .auth-links a {
+            color: var(--text-dark);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navegación simple -->
+    <header class="navbar" style="justify-content: center;">
+        <div class="logo"><a href="{% url 'home' %}" style="color: inherit; text-decoration: none;">PALNI VAREY</a></div>
+    </header>
+
+    <div class="auth-container">
+        <h1>Bienvenido de nuevo</h1>
+        
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            
+            <button type="submit" class="btn-auth">Iniciar Sesión</button>
+        </form>
+
+        <div class="auth-links">
+            ¿No tienes cuenta? <a href="{% url 'registro' %}">Regístrate aquí</a>
+        </div>
+    </div>
+
+</body>
+</html>

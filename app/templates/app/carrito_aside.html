@@ -1,0 +1,27 @@
+{% if items_carrito %}
+    {% for item in items_carrito %}
+    <div class="cart-item">
+        <img src="{{ item.producto.imagen.url }}" width="60" height="60" style="object-fit: cover;">
+        <div class="cart-item-info">
+            <h4>{{ item.producto.nombre }}</h4>
+            <p>${{ item.producto.precio }}</p>
+            <div class="cart-qty-controls">
+                <a href="{% url 'actualizar_carrito' item.producto.id 'disminuir' %}">-</a>
+                <span>{{ item.cantidad }}</span>
+                <a href="{% url 'actualizar_carrito' item.producto.id 'aumentar' %}">+</a>
+            </div>
+        </div>
+        <div style="font-weight: bold;">${{ item.subtotal }}</div>
+    </div>
+    {% endfor %}
+    
+    <div class="cart-footer">
+        <div class="cart-total">
+            <span>Total:</span>
+            <span>${{ total }}</span>
+        </div>
+        <a href="{% url 'procesar_compra' %}" class="btn-checkout">Comprar</a>
+    </div>
+{% else %}
+    <p style="text-align: center; margin-top: 50px; color: #888;">Tu carrito está vacío.</p>
+{% endif %}

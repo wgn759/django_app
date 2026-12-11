@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Cuenta - Palni Varey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+    <style>
+        .auth-container {
+            max-width: 450px;
+            margin: 60px auto;
+            padding: 40px;
+            background-color: #fff;
+            border: 1px solid #eee;
+            text-align: center;
+        }
+        .auth-container h1 {
+            font-family: var(--font-serif);
+            font-weight: 400;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+        .auth-subtitle {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .auth-form p {
+            text-align: left;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+        }
+        
+        .auth-form input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            font-family: var(--font-sans);
+            outline: none;
+        }
+        .auth-form input:focus {
+            border-color: var(--accent-green);
+        }
+
+        /* OCULTAR SOLO EL TEXTO DE AYUDA (Requisitos de contraseña) */
+        .helptext { display: none; }
+        .auth-form p > ul { display: none; } 
+
+        /* ESTILOS PARA MOSTRAR LOS ERRORES EN ROJO */
+        .errorlist {
+            color: #c62828;
+            font-size: 0.75rem;
+            list-style: none;
+            padding: 0;
+            margin-top: 5px;
+            display: block !important; /* Forzamos a que se vea */
+        }
+        .errorlist li {
+            margin-bottom: 3px;
+        }
+
+        .btn-auth {
+            width: 100%;
+            background-color: var(--text-dark);
+            color: white;
+            padding: 15px;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .btn-auth:hover { background-color: var(--accent-green); }
+        
+        .auth-links {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        .auth-links a {
+            color: var(--text-dark);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navegación simple -->
+    <header class="navbar" style="justify-content: center;">
+        <div class="logo"><a href="{% url 'home' %}" style="color: inherit; text-decoration: none;">PALNI VAREY</a></div>
+    </header>
+
+    <div class="auth-container">
+        <h1>Crea tu cuenta</h1>
+        <p class="auth-subtitle">Únete para guardar tu carrito y hacer seguimiento a tus pedidos.</p>
+        
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            <!-- Mostrar errores generales (ej. si el usuario ya existe) -->
+            {% if form.non_field_errors %}
+                <div style="background-color: #ffebee; color: #c62828; padding: 10px; margin-bottom: 15px; font-size: 0.85rem; border-left: 3px solid #c62828; text-align: left;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Renderizar campo por campo para controlar los errores -->
+            {% for field in form %}
+                <p>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    
+                    <!-- Aquí se muestran los errores del campo (ej. contraseña muy corta) -->
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    
+                    <!-- Texto de ayuda (se oculta con CSS) -->
+                    {% if field.help_text %}
+                        <span class="helptext">{{ field.help_text|safe }}</span>
+                    {% endif %}
+                </p>
+            {% endfor %}
+            
+            <button type="submit" class="btn-auth">Registrarse</button>
+        </form>
+
+        <div class="auth-links">
+            ¿Ya tienes una cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
+        </div>
+    </div>
+
+</body>
+</html>

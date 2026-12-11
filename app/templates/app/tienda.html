@@ -1,0 +1,42 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Tienda - Palni Varey{% endblock %}
+
+{% block content %}
+            <nav class="nav-main" style="margin:10px 0 0 15px;">
+                <a href="{% url 'home' %}">home</a> 
+              
+            </nav>
+    <!-- Título de la Tienda -->
+    <div class="tienda-header" style="text-align: center; padding: 40px 20px 20px;">
+        <h1 style="font-family: var(--font-serif); font-size: 2.5rem; font-weight: 400;">Nuestra Colección</h1>
+        <p style="color: #666; margin-top: 10px;">Descubre todos nuestros productos</p>
+    </div>
+
+    <!-- Sección Todos los Productos -->
+    <section class="products-section" style="padding-top: 20px;">
+        <div class="product-grid">
+            {% for producto in productos %}
+            <div class="product-card">
+                <div class="product-img">
+                    {% if producto.imagen %}
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/250x300?text=Sin+Imagen" alt="Sin imagen">
+                    {% endif %}
+                    
+                    <form action="{% url 'agregar_al_carrito' producto.id %}" method="post" class="form-add-cart">
+                        {% csrf_token %}
+                        <button type="submit" class="add-to-cart">Añadir rápido</button>
+                    </form>
+                </div>
+                <h3>{{ producto.nombre }}</h3>
+                <p>${{ producto.precio }}</p>
+            </div>
+            {% empty %}
+            <p style="grid-column: 1 / -1; text-align: center;">No hay productos en la tienda aún.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

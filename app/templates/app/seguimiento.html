@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos - Palni Varey</title>
+    
+    <!-- Fuentes -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Estilos de tu app -->
+    <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+    
+    <style>
+        .seguimiento-container { max-width: 800px; margin: 50px auto; padding: 20px; }
+        .seguimiento-container h1 { font-family: var(--font-serif); font-weight: 400; margin-bottom: 30px; }
+        
+        .pedido-card {
+            border: 1px solid #eee;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            background-color: #fff;
+        }
+        .pedido-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .pedido-header h3 { font-family: var(--font-serif); font-weight: 400; font-size: 1.2rem;}
+        
+        /* Timeline (Línea de tiempo) */
+        .timeline { display: flex; justify-content: space-between; position: relative; margin-top: 30px; margin-bottom: 30px;}
+        .timeline::before { content: ''; position: absolute; top: 15px; left: 0; width: 100%; height: 2px; background: #ddd; z-index: 1; }
+        .step { position: relative; z-index: 2; text-align: center; width: 25%; }
+        .circle { width: 30px; height: 30px; background: #ddd; border-radius: 50%; margin: 0 auto 10px; border: 3px solid #fff; transition: background 0.3s; }
+        
+        /* Estados */
+        .step.completed .circle { background: var(--accent-green); }
+        .step.active .circle { background: var(--accent-green); box-shadow: 0 0 0 4px rgba(138, 154, 91, 0.2); }
+        .step span { font-size: 0.8rem; font-weight: 500; color: #666; }
+        .step.completed span { color: var(--text-dark); }
+
+        /* Lista de productos */
+        .lista-productos { list-style: none; padding: 0; }
+        .lista-productos li { 
+            display: flex; justify-content: space-between; 
+            padding: 10px 0; border-bottom: 1px solid #f5f5f5; 
+            font-size: 0.9rem;
+        }
+        
+        .btn-volver {
+            display: inline-block; margin-top: 20px;
+            color: var(--text-dark); text-decoration: underline;
+            font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navegación simple para volver -->
+    <header class="navbar">
+        <div class="logo" style="font-size: 1.2rem;">PALNI VAREY</div>
+        <a href="{% url 'tienda' %}" class="btn-outline" style="padding: 8px 20px; font-size: 0.7rem;">Volver a la tienda</a>
+    </header>
+
+    <div class="seguimiento-container">
+        <h1>Mis Pedidos</h1>
+        
+        {% for pedido in pedidos %}
+        <div class="pedido-card">
+            <div class="pedido-header">
+                <h3>Pedido #{{ pedido.id }} - {{ pedido.fecha_creacion|date:"d M Y" }}</h3>
+                <p>Total: <strong>${{ pedido.total }}</strong></p>
+            </div>
+            
+            <!-- Línea de tiempo (Timeline) -->
+            <div class="timeline">
+                <!-- Paso 1: Pendiente -->
+                <div class="step {% if pedido.estado in 'pendiente,procesando,enviado,entregado' %}completed{% endif %} {% if pedido.estado == 'pendiente' %}active{% endif %}">
+                    <div class="circle"></div>
+                    <span>Pendiente</span>
+                </div>
+                
+                <!-- Paso 2: Procesando -->
+                <div class="step {% if pedido.estado in 'procesando,enviado,entregado' %}completed{% endif %} {% if pedido.estado == 'procesando' %}active{% endif %}">
+                    <div class="circle"></div>
+                    <span>Procesando</span>
+                </div>
+                
+                <!-- Paso 3: Enviado -->
+                <div class="step {% if pedido.estado in 'enviado,entregado' %}completed{% endif %} {% if pedido.estado == 'enviado' %}active{% endif %}">
+                    <div class="circle"></div>
+                    <span>Enviado</span>
+                </div>
+                
+                <!-- Paso 4: Entregado -->
+                <div class="step {% if pedido.estado == 'entregado' %}completed active{% endif %}">
+                    <div class="circle"></div>
+                    <span>Entregado</span>
+                </div>
+            </div>
+
+            <div>
+                <h4 style="margin-bottom: 10px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Productos:</h4>
+                <ul class="lista-productos">
+                    {% for detalle in pedido.detalles.all %}
+                    <li>
+                        <span>{{ detalle.cantidad }}x {{ detalle.producto.nombre }}</span>
+                        <span>${{ detalle.subtotal }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 50px; color: #666;">
+            <p style="font-size: 1.2rem; margin-bottom: 20px;">No tienes pedidos aún.</p>
+            <a href="{% url 'home' %}" class="btn-outline">Explorar la tienda</a>
+        </div>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

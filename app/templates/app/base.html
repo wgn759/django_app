@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Palni Varey{% endblock %}</title>
+    
+    <!-- Fuentes elegantes -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- CSS Principal -->
+    <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Barra de anuncios superior -->
+    <div class="announcement-bar">
+        OBJETOS PEQUEÑOS PARA DIAS DE VERDAD
+    </div>
+
+    <!-- Navegación -->
+    <header class="navbar">
+        <!-- Botón Menú Hamburguesa (Solo visible en móvil) -->
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+
+        <div class="logo">
+            <a href="{% url 'home' %}" style="color: inherit; text-decoration: none;">PALNI VAREY</a>
+        </div>
+        
+        <!-- Contenedor de los enlaces -->
+        <div class="nav-links" id="navLinks">
+            
+            
+            <div class="nav-auth">
+                {% if user.is_authenticated %}
+                    <span style="font-size: 0.8rem;">Hola, {{ user.username }}</span>
+                    <a href="{% url 'seguimiento' %}" style="font-size: 0.8rem; text-decoration: none; color: inherit;">Mis Pedidos</a>
+                    <form action="{% url 'logout' %}" method="post" style="display:inline; margin:0;">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn">Salir</button>
+                    </form>
+                {% else %}
+                    <!-- Redirigimos de vuelta a la página actual después del login -->
+                    <a href="{% url 'login' %}?next={{ request.path }}" style="font-size: 0.8rem; text-decoration: none; color: inherit;">Iniciar Sesión</a>
+                    <a href="{% url 'registro' %}" style="font-size: 0.8rem; text-decoration: none; color: inherit;">Registrarse</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- El carrito siempre visible -->
+        <div class="icons">
+            <span onclick="toggleCart()" class="cart-icon-btn">
+                Carrito (${{ total_carrito|default:"0.00" }})
+            </span>
+        </div>
+    </header>
+
+    <!-- Aquí se inyecta el contenido de cada página -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- ========================================== -->
+    <!-- OVERLAY Y ASIDE DEL CARRITO                 -->
+    <!-- ========================================== -->
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+    <div class="cart-aside" id="cartAside">
+        <div class="cart-header">
+            <h2>Tu Carrito</h2>
+            <button class="close-cart" onclick="toggleCart()">×</button>
+        </div>
+        <div id="cart-content">
+            <p style="text-align: center; color: #666;">Cargando carrito...</p>
+        </div>
+    </div>
+
+    <!-- Scripts Globales -->
+    <script>
+        // Función para el Menú Hamburguesa
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+
+        // Función para el Carrito (AJAX)
+        function toggleCart() {
+            const aside = document.getElementById('cartAside');
+            const overlay = document.getElementById('overlay');
+            
+            aside.classList.toggle('open');
+            overlay.classList.toggle('active');
+
+            if(aside.classList.contains('open')) {
+                document.getElementById('cart-content').innerHTML = '<p style="text-align: center; color: #666;">Cargando...</p>';
+                
+                fetch("{% url 'ver_carrito' %}")
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('cart-content').innerHTML = html;
+                    })
+                    .catch(error => console.error('Error al cargar el carrito:', error));
+            }
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
